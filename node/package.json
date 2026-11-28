@@ -14,7 +14,8 @@
     "sdk": "node agent_mcp_sdk.mjs",
     "latam": "node latam.mjs",
     "vercel-ai": "node vercel_ai_sdk.mjs",
-    "mastra": "node mastra_agent.mjs"
+    "mastra": "node mastra_agent.mjs",
+    "compras": "node compras_publicas.mjs"
   },
   "dependencies": {
     "@ai-sdk/mcp": "^2.0.106",

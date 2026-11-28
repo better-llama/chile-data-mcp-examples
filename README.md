@@ -72,6 +72,7 @@ node indicadores.mjs       # UF, dólar, UTM (CMF) + TPM, IMACEC (Banco Central)
 node sismos.mjs fuertes    # sismos M>=5 del último año; también hoy, cerca <lat> <lon> <km>
 node calendario_rut.mjs    # feriados que quedan del año; también plazo <fecha> <n>, rut <rut>...
 node latam.mjs            # Colombia TRM, Peru BCRP, Mexico Banxico (co | pe | mx)
+node compras_publicas.mjs --q software   # compras públicas: SECOP II (Colombia) + SEACE (Perú) (co | pe)
 npm install && node agent_mcp_sdk.mjs   # SDK oficial @modelcontextprotocol/sdk: search_tools + UF
 ```
 
@@ -121,6 +122,7 @@ Probado con @mastra/mcp 2.11 y @mastra/core 1.86 (`new MCPClient({ servers: { be
 | `node/mcp_http.mjs` | Cliente JSON-RPC mínimo en JavaScript con `fetch` (Node.js 18+), sin dependencias; mismo contrato que `mcp_http.py`. |
 | `node/list_tools.mjs`, `node/indicadores.mjs`, `node/sismos.mjs`, `node/calendario_rut.mjs` | Versiones en Node.js de los ejemplos de Python (herramientas, indicadores CMF/Banco Central, sismos, feriados/plazos/RUT). |
 | `node/latam.mjs` | `colombia_trm`, `peru_bcrp_series` y `mexico_banxico_indicators` en un solo script: TRM de Colombia, tipo de cambio y tasa de referencia del BCRP (Perú), FIX, UDIS y tasa objetivo de Banxico (México). Argumentos `co`, `pe` o `mx` para un solo país. Sin clave. |
+| `node/compras_publicas.mjs` | `colombia_secop_search` y `peru_public_procurement_search` en un solo script: contratos firmados de SECOP II (Colombia) y procesos SEACE (Perú, instantánea mensual) con entidad, objeto, valor y proveedor o adjudicatario (solo empresas). `--q` para el texto de búsqueda; `co` o `pe` para un solo país. Sin clave. |
 | `node/agent_mcp_sdk.mjs` | Cliente con el SDK oficial de MCP para TypeScript/JavaScript (`StreamableHTTPClientTransport`). |
 | `node/vercel_ai_sdk.mjs` | Vercel AI SDK con `createMCPClient` (`@ai-sdk/mcp`): las 16 herramientas como tools del AI SDK, llamadas directas sin LLM (UF, dólar, TRM de Colombia) y `generateText` con las herramientas si defines `OPENAI_API_KEY` (`--mock` lo prueba sin LLM). Dependencias en `node/package.json`. |
 | `node/mastra_agent.mjs` | Mastra con `MCPClient` (`@mastra/mcp`): las 16 herramientas como tools de Mastra, llamadas directas sin LLM (UF, dólar, TRM de Colombia) y un `Agent` de `@mastra/core` con las herramientas si defines `OPENAI_API_KEY` (`--mock` lo prueba sin LLM). Node.js 22.13+. Dependencias en `node/package.json`. |
@@ -246,6 +248,7 @@ node indicadores.mjs       # UF, USD, UTM (CMF) + policy rate, IMACEC (Central B
 node sismos.mjs fuertes    # Chile earthquakes M>=5 in the last year; also hoy, cerca <lat> <lon> <km>
 node calendario_rut.mjs    # Chile holidays left this year; also plazo <date> <n>, rut <rut>...
 node latam.mjs            # Colombia TRM, Peru BCRP, Mexico Banxico (co | pe | mx)
+node compras_publicas.mjs --q software   # public procurement: SECOP II (Colombia) + SEACE (Peru) (co | pe)
 npm install && node agent_mcp_sdk.mjs   # official @modelcontextprotocol/sdk: search_tools + UF
 ```
 
@@ -694,6 +697,32 @@ Mexico - Banxico (mexico_banxico_indicators):
     published ahead: 8.980803 for 2026-12-10
   Tasa objetivo de política monetaria del Banco de México: 6.25 % anual (2026-11-25)
   Fuente: Banco de México (SIE), https://www.banxico.org.mx/SieAPIRest/ — reutilización permitida citando la fuente
+
+$ node compras_publicas.mjs co pe   # 2026-11-28, hora de Chile / Chile time
+Colombia - SECOP II contracts (colombia_secop_search), "software": 3 shown
+  2026-11-25  COP 311,780,000  MINVIVIENDA
+    Contratar el servicio de soporte técnico; actualización; mantenimiento correctivo; evolutivo y preventivo del software d
+    Supplier: XUE COLOMBIA (NIT 830118447)
+  2026-11-25  COP 42,001,788  GOBERNACION DEL QUINDIO ARMENIA
+    RENOVACIÓN DEL SERVICIO DE ACTUALIZACIÓN Y SOPORTE TÉCNICO DENOMINADO SOFTWARE UPDATE LICENSE & SUPPORT PARA: CINCO (5) 
+    Supplier: ORACLE COLOMBIA LTDA (NIT 800103052)
+  2026-11-25  COP 16,264,000  MUNICIPIO DE GUACHETÁ
+    CONTRATO DE PRESTACION DE SERVICIOS PARA BRINDAR ACTUALIZACIÓN; CAPACITACION; MANTENIMIENTO Y SOPORTE DEL SOFTWARE SICRE
+    Supplier: AC LATIN SOFTWARE SAS (NIT 830049526)
+  Note: Hay más resultados: usa offset=3 para la página siguiente.
+  Note: Conjunto: SECOP II - Contratos Electrónicos (jbjy-vk9h).
+  Fuente: Portal de Datos Abiertos www.datos.gov.co — SECOP II (Agencia Nacional de Contratación Pública – Colombia Compra Eficiente). Licencia CC BY-SA 4.0. La fecha de última actualización del conjunto viene en sourceUpdatedAt.
+
+Peru - SEACE processes (peru_public_procurement_search), "software": 3 shown
+  2026-10-02  -  [bienes] UNIVERSIDAD NACIONAL AMAZONICA DE MADRE DE DIOS (TAMBOPATA)
+    LICENCIA DE SOFTWARE DE ADMINISTRACION DE CORREOS ELECTRONICOS PARA CLIENTE (SOLO LICENCIA)
+  2026-10-02  -  [bienes] INSTITUTO GEOFISICO DEL PERU (LIMA)
+    ADQUISICIÓN DE EQUIPAMIENTO INFORMÁTICO ¿ SOFTWARE PARA IMPRESIÓN 3D PARA EL PROYECTO ¿ MEJORAMIENTO DEL SERVICIO DEL LA
+  2026-10-02  -  [servicios] ORGANISMO TECNICO DE LA ADMINISTRACION DE SERVICIOS DE SANEAMIENTO (LIMA)
+    CONTRATACIÓN DEL SERVICIO DE RENOVACION DE LICENCIAS DE SOFTWARE DE BACKUP PARA LA PLATAFORMA DE CORREO ELECTRÓNICO Y HE
+  Note: Datos publicados entre 2026-07-01 y 2026-10-02 (instantánea mensual; los procesos más recientes aún no están). Para postular a procesos vigentes usa el SEACE.
+  Note: Se devolvieron 3 resultados (tope); acota la búsqueda o sube maxItems (máx. 100).
+  Fuente: Organismo Especializado para las Contrataciones Públicas Eficientes (OECE), SEACE — datos abiertos en formato OCDS (contratacionesabiertas.oece.gob.pe), obtenidos del Open Contracting Partnership Data Registry (data.open-contracting.org). Licencia CC BY 4.0. Datos sin modificar salvo formato y omisión de personas naturales.
 ```
 
 ### LangChain (25-11-2026)
