@@ -35,6 +35,8 @@ python trm_colombia.py     # TRM vigente, dólar oficial COP/USD (Colombia)
 python cmf_chile.py        # UF, dólar observado, euro y UTM vigentes (CMF Chile)
 python calendario_rut.py   # feriados que quedan del año; también plazo, habiles, rut, dv, comunas
 python sismos.py           # sismos de la última semana; también hoy, fuertes, cerca, tsunami, percibidos
+python diario_oficial.py   # sociedades constituidas en el último Diario Oficial; también normas, buscar <palabras>
+python coordinador_electrico.py  # generación eléctrica por tecnología, últimos 7 días; también costos <barra>
 python agent_mcp_sdk.py    # SDK oficial "mcp": search_tools + sismos
 ```
 
@@ -73,6 +75,8 @@ node sismos.mjs fuertes    # sismos M>=5 del último año; también hoy, cerca <
 node calendario_rut.mjs    # feriados que quedan del año; también plazo <fecha> <n>, rut <rut>...
 node latam.mjs            # Colombia TRM, Peru BCRP, Mexico Banxico (co | pe | mx)
 node compras_publicas.mjs --q software   # compras públicas: SECOP II (Colombia) + SEACE (Perú) (co | pe)
+node diario_oficial.mjs    # Diario Oficial: sociedades [tipo] | normas [fecha] | buscar "palabras"
+node coordinador_electrico.mjs   # generación eléctrica por tecnología (Coordinador Eléctrico)
 npm install && node agent_mcp_sdk.mjs   # SDK oficial @modelcontextprotocol/sdk: search_tools + UF
 ```
 
@@ -116,6 +120,8 @@ Probado con @mastra/mcp 2.11 y @mastra/core 1.86 (`new MCPClient({ servers: { be
 | `python/cmf_chile.py` | `get_chile_financial_indicators`: indicadores oficiales de la CMF Chile; sin argumentos UF, dólar observado, euro y UTM vigentes; `--indicator` (uf, dolar, euro, utm, ipc, tmc, tip), `--date` para un día, `--year`/`--month` para una serie y `--tmc` para la tasa máxima convencional. |
 | `python/calendario_rut.py` | `chile_calendar_and_rut`: feriados de Chile (nacionales, regionales y comunales, 2022–2035), `es-feriado`, `plazo` (sumar N días hábiles), `habiles` (contar días hábiles entre dos fechas), `rut`/`dv` (validar RUT o calcular el dígito verificador) y `comunas` (códigos CUT por región). Opciones `--region`, `--comuna` y `--sabado`. Cálculo local, sin clave ni datos personales. |
 | `python/sismos.py` | `get_chile_earthquakes`: sismos de Chile (USGS, dominio público) con hora de Chile; `hoy`, `fuertes` (M>=5 del último año por magnitud), `cerca <lat> <lon> <km>`, `tsunami` (últimos 10 años) y `percibidos`; opciones `--min`, `--max` e `--islas` (incluye Isla de Pascua y Juan Fernández). Sin clave. |
+| `python/diario_oficial.py` | `search_chile_official_gazette`: Diario Oficial de Chile. `sociedades` (por defecto: constituciones del último día hábil; `--type Acciones`, `Responsabilidad Limitada`, `Anónimas`), `normas` (normas generales) y `buscar <palabras>`; `--from`/`--to` (máx. 31 días) y `--max`. Cada resultado trae edición, CVE y PDF oficial. Omite las E.I.R.L. (suelen llevar el nombre de una persona) salvo `--type Individuales`. Sin clave. |
+| `python/coordinador_electrico.py` | `get_chile_electricity_market` (Coordinador Eléctrico Nacional, SIP): `mix` (por defecto) = generación diaria por tecnología con % del total y participación renovable de los últimos 7 días (`--from`/`--to`); `costos <barra>` = costo marginal en línea con promedio, mínimo y máximo. Sin clave (cuota compartida de 60 consultas/hora; con tu clave SIP gratuita en `BETTERLLAMA_CEN_KEY` se envía `X-CEN-Key` y lee más páginas). |
 | `python/agent_mcp_sdk.py` | Cliente con el SDK oficial de MCP para Python (streamable HTTP). |
 | `python/langchain_agent.py` | LangChain / LangGraph con `langchain-mcp-adapters`: las 16 herramientas como tools de LangChain, llamadas directas sin LLM (UF, dólar, TPM) y un agente `create_agent` si defines `OPENAI_API_KEY` o `LLM_MODEL`. Dependencias en `python/requirements-langchain.txt`. |
 | `python/openai_agents_sdk.py` | OpenAI Agents SDK con `MCPServerStreamableHttp`: lista las 16 herramientas, llamadas directas sin LLM (UF, dólar, TPM) y un `Agent` con `mcp_servers` si defines `OPENAI_API_KEY`. Dependencias en `python/requirements-openai-agents.txt`. |
@@ -123,6 +129,7 @@ Probado con @mastra/mcp 2.11 y @mastra/core 1.86 (`new MCPClient({ servers: { be
 | `node/list_tools.mjs`, `node/indicadores.mjs`, `node/sismos.mjs`, `node/calendario_rut.mjs` | Versiones en Node.js de los ejemplos de Python (herramientas, indicadores CMF/Banco Central, sismos, feriados/plazos/RUT). |
 | `node/latam.mjs` | `colombia_trm`, `peru_bcrp_series` y `mexico_banxico_indicators` en un solo script: TRM de Colombia, tipo de cambio y tasa de referencia del BCRP (Perú), FIX, UDIS y tasa objetivo de Banxico (México). Argumentos `co`, `pe` o `mx` para un solo país. Sin clave. |
 | `node/compras_publicas.mjs` | `colombia_secop_search` y `peru_public_procurement_search` en un solo script: contratos firmados de SECOP II (Colombia) y procesos SEACE (Perú, instantánea mensual) con entidad, objeto, valor y proveedor o adjudicatario (solo empresas). `--q` para el texto de búsqueda; `co` o `pe` para un solo país. Sin clave. |
+| `node/diario_oficial.mjs`, `node/coordinador_electrico.mjs` | Versiones en Node.js (sin dependencias) del Diario Oficial (`sociedades`, `normas`, `buscar`) y de la generación por tecnología del Coordinador Eléctrico (`npm run diario`, `npm run energia`). |
 | `node/agent_mcp_sdk.mjs` | Cliente con el SDK oficial de MCP para TypeScript/JavaScript (`StreamableHTTPClientTransport`). |
 | `node/vercel_ai_sdk.mjs` | Vercel AI SDK con `createMCPClient` (`@ai-sdk/mcp`): las 16 herramientas como tools del AI SDK, llamadas directas sin LLM (UF, dólar, TRM de Colombia) y `generateText` con las herramientas si defines `OPENAI_API_KEY` (`--mock` lo prueba sin LLM). Dependencias en `node/package.json`. |
 | `node/mastra_agent.mjs` | Mastra con `MCPClient` (`@mastra/mcp`): las 16 herramientas como tools de Mastra, llamadas directas sin LLM (UF, dólar, TRM de Colombia) y un `Agent` de `@mastra/core` con las herramientas si defines `OPENAI_API_KEY` (`--mock` lo prueba sin LLM). Node.js 22.13+. Dependencias en `node/package.json`. |
@@ -211,6 +218,8 @@ python trm_colombia.py      # Colombia official COP/USD exchange rate (TRM)
 python cmf_chile.py         # Chile UF, observed USD, EUR and UTM (CMF)
 python calendario_rut.py    # Chile holidays left this year; also plazo, habiles, rut, dv, comunas
 python sismos.py            # Chile earthquakes, last 7 days; also hoy, fuertes, cerca, tsunami, percibidos
+python diario_oficial.py    # new companies in the latest Official Gazette; also normas, buscar <words>
+python coordinador_electrico.py  # Chile generation mix by technology, last 7 days; also costos <bus>
 python agent_mcp_sdk.py     # official "mcp" SDK: search_tools + earthquakes
 ```
 
@@ -249,6 +258,8 @@ node sismos.mjs fuertes    # Chile earthquakes M>=5 in the last year; also hoy, 
 node calendario_rut.mjs    # Chile holidays left this year; also plazo <date> <n>, rut <rut>...
 node latam.mjs            # Colombia TRM, Peru BCRP, Mexico Banxico (co | pe | mx)
 node compras_publicas.mjs --q software   # public procurement: SECOP II (Colombia) + SEACE (Peru) (co | pe)
+node diario_oficial.mjs    # Chile Official Gazette: sociedades [type] | normas [date] | buscar "words"
+node coordinador_electrico.mjs   # Chile generation mix by technology (Coordinador Eléctrico)
 npm install && node agent_mcp_sdk.mjs   # official @modelcontextprotocol/sdk: search_tools + UF
 ```
 
@@ -291,6 +302,8 @@ Tested with @mastra/mcp 2.11 and @mastra/core 1.86 (`new MCPClient({ servers: { 
 - Chile CMF: `get_chile_financial_indicators` returns official indicators from Chile's Comisión para el Mercado Financiero (CMF): UF, observed USD (dólar observado), EUR, UTM, CPI (IPC), maximum conventional interest rate (TMC) and TIP, no key (the server uses its own CMF key). `python cmf_chile.py` prints the latest UF, USD, EUR and UTM; `--indicator dolar --date 2026-11-20` for one day, `--indicator uf --year 2026 --month 11` for a series, `--tmc` for the TMC. USD and EUR are only published on banking days: on weekends you get the last published value plus a note, and when CMF has already published the next banking day's rate in advance, the note includes it. Guide: [Chile CMF API](https://betterllama.com/en/guides/chile-cmf-api/).
 - Chile holidays, business days, RUT and communes: `chile_calendar_and_rut` is computed by the server from Chilean holiday laws and SUBDERE territorial codes (no key, no external calls, no personal data). `python calendario_rut.py` lists the holidays left this year; `feriados 2027` (national + regional, marked `[regional]`), `es-feriado 2026-12-08`, `plazo 2026-12-15 10` (add 10 business days, counted from the next day), `habiles 2026-12-01 2026-12-31`, `rut 12.345.678-5`, `dv 12345678` (compute the check digit), `comunas RM` (CUT codes). `--region`/`--comuna` apply regional or communal holidays (e.g. 20 August in Chillán); `--sabado` counts Saturdays as business days. Guides: [holidays](https://betterllama.com/en/guides/chile-holidays-api/), [business days](https://betterllama.com/en/guides/chile-business-days-api/), [RUT validation](https://betterllama.com/en/guides/chile-rut-validation-api/), [communes](https://betterllama.com/en/guides/chile-communes-api/). All guides: [Chile open data APIs](https://betterllama.com/en/guides/chile-open-data-apis/).
 - Chile earthquakes: `get_chile_earthquakes` returns USGS (ComCat, public domain) events for Chile with UTC and Chile time, magnitude, depth, PAGER alert level, tsunami flag and felt reports, no key. `python sismos.py` lists the last 7 days (M>=2.5); `hoy`, `fuertes` (M>=5 in the last year, by magnitude), `cerca -33.45 -70.66 150` (radius search), `tsunami` (last 10 years), `percibidos` (felt reports); `--min`, `--max`, `--islas`. Guide: [Chile earthquakes API](https://betterllama.com/en/guides/chile-earthquakes-api/).
+- Chile Official Gazette: `search_chile_official_gazette` searches Diario Oficial publications (general and particular rules, notices, company acts) by date range (max 31 days), section, company act and type, and keywords, no key. Each result has edition, CVE and the official PDF; judicial publications and trademarks are excluded. `python diario_oficial.py sociedades --type Acciones` lists new SpA companies from the last weekday (the example skips E.I.R.L., which usually carry a person's name). Guide: [Chile Official Gazette API](https://betterllama.com/en/guides/chile-official-gazette-api/).
+- Chile electricity market: `get_chile_electricity_market` reads the Coordinador Eléctrico Nacional public information system (SIP). `python coordinador_electrico.py` prints the daily generation mix by technology (solar, wind, hydro, thermal, geothermal, BESS) for the last 7 days; `costos "quillota 220"` summarizes the online marginal cost at a bus. Without a key calls share a 60 requests/hour quota and read one page per call (for marginal costs that is the first intervals of the day); send your own free SIP key in `X-CEN-Key` (`BETTERLLAMA_CEN_KEY`). Guide: [Chile electricity market API](https://betterllama.com/en/guides/chile-electricity-market-api/).
 - Free beta: the server applies per-IP rate limits; be gentle with loops.
 
 ---
@@ -497,6 +510,113 @@ Note: Se devolvieron 3 resultados (tope); acota la búsqueda o sube maxItems (m�
 
 Fuente: Organismo Especializado para las Contrataciones Públicas Eficientes (OECE), SEACE — datos abiertos en formato OCDS (contratacionesabiertas.oece.gob.pe), obtenidos del Open Contracting Partnership Data Registry (data.open-contracting.org). Licencia CC BY 4.0. Datos sin modificar salvo formato y omisión de personas naturales.
 Source: https://data.open-contracting.org/en/publication/135 (updated 2026-11-01)
+```
+
+### Diario Oficial (Chile) / Official Gazette
+
+`python diario_oficial.py sociedades --type Acciones --max 8` (2026-11-29, hora de Chile / Chile time; edición del 27-11):
+
+```
+Diario Oficial, sociedades (2026-11-27): 8 shown
+
+  2026-11-27  ed. 44610  Empresas y Cooperativas / CONSTITUCIÓN
+  AGRÍCOLA CALAFATE SpA
+  Sociedades por Acciones
+  CVE 2910739  https://www.diariooficial.interior.gob.cl/publicaciones/2026/11/27/44610/05/2910739.pdf
+
+  2026-11-27  ed. 44610  Empresas y Cooperativas / CONSTITUCIÓN
+  AGRÍCOLA VENTISQUERO SpA
+  Sociedades por Acciones
+  CVE 2910753  https://www.diariooficial.interior.gob.cl/publicaciones/2026/11/27/44610/05/2910753.pdf
+
+  2026-11-27  ed. 44610  Empresas y Cooperativas / CONSTITUCIÓN
+  AlL-B SpA
+  Sociedades por Acciones
+  CVE 2910666  https://www.diariooficial.interior.gob.cl/publicaciones/2026/11/27/44610/05/2910666.pdf
+
+  2026-11-27  ed. 44610  Empresas y Cooperativas / CONSTITUCIÓN
+  Allmar SpA
+  Sociedades por Acciones
+  CVE 2910866  https://www.diariooficial.interior.gob.cl/publicaciones/2026/11/27/44610/05/2910866.pdf
+
+  2026-11-27  ed. 44610  Empresas y Cooperativas / CONSTITUCIÓN
+  ANDRÓMEDA SpA
+  Sociedades por Acciones
+  CVE 2910777  https://www.diariooficial.interior.gob.cl/publicaciones/2026/11/27/44610/05/2910777.pdf
+
+  2026-11-27  ed. 44610  Empresas y Cooperativas / CONSTITUCIÓN
+  ASESORÍAS Y SERVICIOS EN VENTAS VEINTIDOS SpA
+  Sociedades por Acciones
+  CVE 2910486  https://www.diariooficial.interior.gob.cl/publicaciones/2026/11/27/44610/05/2910486.pdf
+
+  2026-11-27  ed. 44610  Empresas y Cooperativas / CONSTITUCIÓN
+  AUTONOW SpA
+  Sociedades por Acciones
+  CVE 2910796  https://www.diariooficial.interior.gob.cl/publicaciones/2026/11/27/44610/05/2910796.pdf
+
+  2026-11-27  ed. 44610  Empresas y Cooperativas / CONSTITUCIÓN
+  BLUE FUTURE HOLDING CHILE SpA
+  Sociedades por Acciones
+  CVE 2910550  https://www.diariooficial.interior.gob.cl/publicaciones/2026/11/27/44610/05/2910550.pdf
+
+By type: Sociedades por Acciones 8
+(stopped at maxItems=8; use --max to see more, up to 200)
+
+Fuente: Diario Oficial de la República de Chile (se indica edición y fecha en cada resultado).
+```
+
+`python diario_oficial.py buscar energia electrica --from 2026-11-23 --to 2026-11-27 --max 5`:
+
+```
+Diario Oficial, buscar (2026-11-23..2026-11-27): 5 shown
+
+  2026-11-23  ed. 44606  Empresas y Cooperativas / MODIFICACIÓN
+  Empresa Eléctrica Rucatayo S.A.
+  Sociedades Anónimas
+  CVE 2907618  https://www.diariooficial.interior.gob.cl/publicaciones/2026/11/23/44606/05/2907618.pdf
+
+  2026-11-25  ed. 44608  Normas Generales / PODER EJECUTIVO
+  Decreto exento número 288, de 2026.- Fija precios de referencia y paridad para kerosene doméstico
+  CVE 2910203  https://www.diariooficial.interior.gob.cl/publicaciones/2026/11/25/44608/01/2910203.pdf
+
+  2026-11-25  ed. 44608  Normas Generales / PODER EJECUTIVO
+  Decreto exento número 289, de 2026.- Fija precios de paridad para combustibles derivados del petróleo
+  CVE 2910204  https://www.diariooficial.interior.gob.cl/publicaciones/2026/11/25/44608/01/2910204.pdf
+
+  2026-11-25  ed. 44608  Normas Generales / PODER EJECUTIVO
+  Decreto exento número 290, de 2026.- Determina precios de referencia para combustibles derivados del petróleo
+  CVE 2910202  https://www.diariooficial.interior.gob.cl/publicaciones/2026/11/25/44608/01/2910202.pdf
+
+  2026-11-25  ed. 44608  Empresas y Cooperativas / DISOLUCIÓN
+  SCL Energía Americas SpA
+  Sociedades por Acciones
+  CVE 2908441  https://www.diariooficial.interior.gob.cl/publicaciones/2026/11/25/44608/05/2908441.pdf
+
+By type: PODER EJECUTIVO 3, Sociedades Anónimas 1, Sociedades por Acciones 1
+(stopped at maxItems=5; use --max to see more, up to 200)
+
+Fuente: Diario Oficial de la República de Chile (se indica edición y fecha en cada resultado).
+```
+
+### Coordinador Eléctrico (Chile) / Electricity market
+
+`python coordinador_electrico.py` (2026-11-29, hora de Chile / Chile time):
+
+```
+Chile generation by technology, 2026-11-22..2026-11-28 (share of daily total; BESS = battery discharge)
+
+  date       total GWh        Solar      Eólicas   Hidráulico     Térmicas  Geotérmicas         BESS
+  2026-11-22     248.7        23.5%        16.6%        37.0%         9.8%         0.3%        12.9%
+  2026-11-23     276.3        25.4%        15.3%        34.3%         9.4%         0.2%        15.4%
+  2026-11-24     280.3        25.2%        18.9%        32.5%         9.0%         0.3%        14.3%
+  2026-11-25     289.3        28.0%        16.2%        29.2%         9.8%         0.2%        16.7%
+  2026-11-26     293.1        26.7%        15.2%        32.6%         8.9%         0.2%        16.3%
+  2026-11-27     298.0        27.9%        12.8%        32.6%        10.9%         0.2%        15.5%
+  2026-11-28     281.9        28.5%        13.3%        30.0%        10.8%         0.2%        17.2%
+
+  Solar + wind + hydro + geothermal: 74.7% of 1,968 GWh
+
+Fuente: Coordinador Eléctrico Nacional, Sistema de Información Pública — https://www.coordinador.cl
 ```
 
 ### Banxico (México)

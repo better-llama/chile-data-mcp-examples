@@ -15,7 +15,9 @@
     "latam": "node latam.mjs",
     "vercel-ai": "node vercel_ai_sdk.mjs",
     "mastra": "node mastra_agent.mjs",
-    "compras": "node compras_publicas.mjs"
+    "compras": "node compras_publicas.mjs",
+    "diario": "node diario_oficial.mjs",
+    "energia": "node coordinador_electrico.mjs"
   },
   "dependencies": {
     "@ai-sdk/mcp": "^2.0.106",
