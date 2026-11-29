@@ -3,11 +3,15 @@
 Tool: get_chile_electricity_market. Data: Coordinador Eléctrico Nacional, Sistema de
 Información Pública (SIP). No key: calls share a quota of 60 requests/hour; send your own
 free SIP key in the X-CEN-Key header (BETTERLLAMA_CEN_KEY) for more pages per call.
+For marginal costs the bus name ("quillota 220", "crucero 220" or the exact code
+QUILLOTA______220) is resolved by the server and filtered in the SIP API, so one request
+returns the full day (96 quarter-hours) even with the shared quota.
 
 Usage: python coordinador_electrico.py [mix|costos] [args] [--from YYYY-MM-DD] [--to YYYY-MM-DD]
        python coordinador_electrico.py                     # generation mix by technology, last 7 days
        python coordinador_electrico.py mix --from 2026-11-01 --to 2026-11-28
        python coordinador_electrico.py costos "quillota 220"  # marginal cost at a bus, yesterday
+       python coordinador_electrico.py costos "crucero 220" --from 2026-11-28
 """
 import os
 import sys
@@ -68,21 +72,32 @@ if mode == "mix":
 else:
     by_bus = defaultdict(list)
     for r in rows:
-        by_bus[(r["date"], r["name"])].append(r)
-    print(f"Marginal cost (preliminary, online) at '{arguments['filter']}': {len(rows)} intervals")
-    for (day, name), items in sorted(by_bus.items()):
+        by_bus[(r["date"], r["code"], r["name"])].append(r)
+    queried = (data.get("serverFilter") or {}).get("queried")
+    print(f"Marginal cost (preliminary, online) at '{arguments['filter']}': {len(rows)} intervals"
+          + (f"\n  resolved by the API to: {', '.join(queried)}" if queried else ""))
+    for (day, code, name), items in sorted(by_bus.items()):
+        items.sort(key=lambda r: r["localDateTime"])
         lo = min(items, key=lambda r: r["value"])
         hi = max(items, key=lambda r: r["value"])
         avg = sum(r["value"] for r in items) / len(items)
+        clp = sum(r["costClpKwh"] or 0 for r in items) / len(items)
         first, last = items[0]["localDateTime"][11:], items[-1]["localDateTime"][11:]
-        print(f"\n  {day}  {name}  ({len(items)} intervals {first}-{last})")
-        print(f"    average {avg:.2f} USD/MWh ({avg * items[0]['costClpKwh'] / items[0]['value']:.2f} CLP/kWh)"
-              if items[0]["value"] else f"    average {avg:.2f} USD/MWh")
+        print(f"\n  {day}  {name}  [{code}]  ({len(items)} intervals {first}-{last})")
+        print(f"    average {avg:.2f} USD/MWh ({clp:.2f} CLP/kWh)")
         print(f"    min {lo['value']:.2f} at {lo['localDateTime'][11:]}   max {hi['value']:.2f} at {hi['localDateTime'][11:]}")
+        # Hourly profile: average of the quarter-hours in each hour (solar hours are usually the cheapest).
+        hourly = defaultdict(list)
+        for r in items:
+            hourly[int(r["localDateTime"][11:13])].append(r["value"])
+        prof = {h: sum(v) / len(v) for h, v in sorted(hourly.items())}
+        print("    hourly average (USD/MWh):")
+        hours = list(prof.items())
+        for i in range(0, len(hours), 6):
+            print("      " + "  ".join(f"{h:02d}h {v:6.2f}" for h, v in hours[i:i + 6]))
 
 for w in data.get("warnings", []):
     print(f"Note: {w}")
-if mode == "costos" and data.get("stopReason") == "maxPages" and not key:
-    print("Note: with the shared quota each call reads one page (the first intervals of the day, all buses).\n"
-          "      Set BETTERLLAMA_CEN_KEY to your free SIP key for up to 5 pages per call.")
+if mode == "costos" and not rows:
+    print("Note: no intervals for that bus and date; try the exact code (e.g. QUILLOTA______220) or another date.")
 print(f"\n{data.get('attribution', '')}")

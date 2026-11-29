@@ -76,7 +76,7 @@ node calendario_rut.mjs    # feriados que quedan del año; también plazo <fecha
 node latam.mjs            # Colombia TRM, Peru BCRP, Mexico Banxico (co | pe | mx)
 node compras_publicas.mjs --q software   # compras públicas: SECOP II (Colombia) + SEACE (Perú) (co | pe)
 node diario_oficial.mjs    # Diario Oficial: sociedades [tipo] | normas [fecha] | buscar "palabras"
-node coordinador_electrico.mjs   # generación eléctrica por tecnología (Coordinador Eléctrico)
+node coordinador_electrico.mjs   # generación eléctrica por tecnología; también costos "crucero 220" [fecha]
 npm install && node agent_mcp_sdk.mjs   # SDK oficial @modelcontextprotocol/sdk: search_tools + UF
 ```
 
@@ -121,7 +121,7 @@ Probado con @mastra/mcp 2.11 y @mastra/core 1.86 (`new MCPClient({ servers: { be
 | `python/calendario_rut.py` | `chile_calendar_and_rut`: feriados de Chile (nacionales, regionales y comunales, 2022–2035), `es-feriado`, `plazo` (sumar N días hábiles), `habiles` (contar días hábiles entre dos fechas), `rut`/`dv` (validar RUT o calcular el dígito verificador) y `comunas` (códigos CUT por región). Opciones `--region`, `--comuna` y `--sabado`. Cálculo local, sin clave ni datos personales. |
 | `python/sismos.py` | `get_chile_earthquakes`: sismos de Chile (USGS, dominio público) con hora de Chile; `hoy`, `fuertes` (M>=5 del último año por magnitud), `cerca <lat> <lon> <km>`, `tsunami` (últimos 10 años) y `percibidos`; opciones `--min`, `--max` e `--islas` (incluye Isla de Pascua y Juan Fernández). Sin clave. |
 | `python/diario_oficial.py` | `search_chile_official_gazette`: Diario Oficial de Chile. `sociedades` (por defecto: constituciones del último día hábil; `--type Acciones`, `Responsabilidad Limitada`, `Anónimas`), `normas` (normas generales) y `buscar <palabras>`; `--from`/`--to` (máx. 31 días) y `--max`. Cada resultado trae edición, CVE y PDF oficial. Omite las E.I.R.L. (suelen llevar el nombre de una persona) salvo `--type Individuales`. Sin clave. |
-| `python/coordinador_electrico.py` | `get_chile_electricity_market` (Coordinador Eléctrico Nacional, SIP): `mix` (por defecto) = generación diaria por tecnología con % del total y participación renovable de los últimos 7 días (`--from`/`--to`); `costos <barra>` = costo marginal en línea con promedio, mínimo y máximo. Sin clave (cuota compartida de 60 consultas/hora; con tu clave SIP gratuita en `BETTERLLAMA_CEN_KEY` se envía `X-CEN-Key` y lee más páginas). |
+| `python/coordinador_electrico.py` | `get_chile_electricity_market` (Coordinador Eléctrico Nacional, SIP): `mix` (por defecto) = generación diaria por tecnología con % del total y participación renovable de los últimos 7 días (`--from`/`--to`); `costos <barra>` = costo marginal en línea del día completo (96 cuartos de hora) con promedio, mínimo, máximo y perfil por hora; la barra (`"quillota 220"` o el código exacto `QUILLOTA______220`) se resuelve en el servidor y se filtra en la API del Coordinador, así que basta 1 consulta. Sin clave (cuota compartida de 60 consultas/hora; con tu clave SIP gratuita en `BETTERLLAMA_CEN_KEY` se envía `X-CEN-Key`). |
 | `python/agent_mcp_sdk.py` | Cliente con el SDK oficial de MCP para Python (streamable HTTP). |
 | `python/langchain_agent.py` | LangChain / LangGraph con `langchain-mcp-adapters`: las 16 herramientas como tools de LangChain, llamadas directas sin LLM (UF, dólar, TPM) y un agente `create_agent` si defines `OPENAI_API_KEY` o `LLM_MODEL`. Dependencias en `python/requirements-langchain.txt`. |
 | `python/openai_agents_sdk.py` | OpenAI Agents SDK con `MCPServerStreamableHttp`: lista las 16 herramientas, llamadas directas sin LLM (UF, dólar, TPM) y un `Agent` con `mcp_servers` si defines `OPENAI_API_KEY`. Dependencias en `python/requirements-openai-agents.txt`. |
@@ -129,7 +129,7 @@ Probado con @mastra/mcp 2.11 y @mastra/core 1.86 (`new MCPClient({ servers: { be
 | `node/list_tools.mjs`, `node/indicadores.mjs`, `node/sismos.mjs`, `node/calendario_rut.mjs` | Versiones en Node.js de los ejemplos de Python (herramientas, indicadores CMF/Banco Central, sismos, feriados/plazos/RUT). |
 | `node/latam.mjs` | `colombia_trm`, `peru_bcrp_series` y `mexico_banxico_indicators` en un solo script: TRM de Colombia, tipo de cambio y tasa de referencia del BCRP (Perú), FIX, UDIS y tasa objetivo de Banxico (México). Argumentos `co`, `pe` o `mx` para un solo país. Sin clave. |
 | `node/compras_publicas.mjs` | `colombia_secop_search` y `peru_public_procurement_search` en un solo script: contratos firmados de SECOP II (Colombia) y procesos SEACE (Perú, instantánea mensual) con entidad, objeto, valor y proveedor o adjudicatario (solo empresas). `--q` para el texto de búsqueda; `co` o `pe` para un solo país. Sin clave. |
-| `node/diario_oficial.mjs`, `node/coordinador_electrico.mjs` | Versiones en Node.js (sin dependencias) del Diario Oficial (`sociedades`, `normas`, `buscar`) y de la generación por tecnología del Coordinador Eléctrico (`npm run diario`, `npm run energia`). |
+| `node/diario_oficial.mjs`, `node/coordinador_electrico.mjs` | Versiones en Node.js (sin dependencias) del Diario Oficial (`sociedades`, `normas`, `buscar`) y del Coordinador Eléctrico: generación por tecnología y `costos <barra> [fecha]` con horas a costo cero y horas más caras (`npm run diario`, `npm run energia`, `npm run energia -- costos "crucero 220"`). |
 | `node/agent_mcp_sdk.mjs` | Cliente con el SDK oficial de MCP para TypeScript/JavaScript (`StreamableHTTPClientTransport`). |
 | `node/vercel_ai_sdk.mjs` | Vercel AI SDK con `createMCPClient` (`@ai-sdk/mcp`): las 16 herramientas como tools del AI SDK, llamadas directas sin LLM (UF, dólar, TRM de Colombia) y `generateText` con las herramientas si defines `OPENAI_API_KEY` (`--mock` lo prueba sin LLM). Dependencias en `node/package.json`. |
 | `node/mastra_agent.mjs` | Mastra con `MCPClient` (`@mastra/mcp`): las 16 herramientas como tools de Mastra, llamadas directas sin LLM (UF, dólar, TRM de Colombia) y un `Agent` de `@mastra/core` con las herramientas si defines `OPENAI_API_KEY` (`--mock` lo prueba sin LLM). Node.js 22.13+. Dependencias en `node/package.json`. |
@@ -259,7 +259,7 @@ node calendario_rut.mjs    # Chile holidays left this year; also plazo <date> <n
 node latam.mjs            # Colombia TRM, Peru BCRP, Mexico Banxico (co | pe | mx)
 node compras_publicas.mjs --q software   # public procurement: SECOP II (Colombia) + SEACE (Peru) (co | pe)
 node diario_oficial.mjs    # Chile Official Gazette: sociedades [type] | normas [date] | buscar "words"
-node coordinador_electrico.mjs   # Chile generation mix by technology (Coordinador Eléctrico)
+node coordinador_electrico.mjs   # Chile generation mix by technology; also costos "crucero 220" [date]
 npm install && node agent_mcp_sdk.mjs   # official @modelcontextprotocol/sdk: search_tools + UF
 ```
 
@@ -303,7 +303,7 @@ Tested with @mastra/mcp 2.11 and @mastra/core 1.86 (`new MCPClient({ servers: { 
 - Chile holidays, business days, RUT and communes: `chile_calendar_and_rut` is computed by the server from Chilean holiday laws and SUBDERE territorial codes (no key, no external calls, no personal data). `python calendario_rut.py` lists the holidays left this year; `feriados 2027` (national + regional, marked `[regional]`), `es-feriado 2026-12-08`, `plazo 2026-12-15 10` (add 10 business days, counted from the next day), `habiles 2026-12-01 2026-12-31`, `rut 12.345.678-5`, `dv 12345678` (compute the check digit), `comunas RM` (CUT codes). `--region`/`--comuna` apply regional or communal holidays (e.g. 20 August in Chillán); `--sabado` counts Saturdays as business days. Guides: [holidays](https://betterllama.com/en/guides/chile-holidays-api/), [business days](https://betterllama.com/en/guides/chile-business-days-api/), [RUT validation](https://betterllama.com/en/guides/chile-rut-validation-api/), [communes](https://betterllama.com/en/guides/chile-communes-api/). All guides: [Chile open data APIs](https://betterllama.com/en/guides/chile-open-data-apis/).
 - Chile earthquakes: `get_chile_earthquakes` returns USGS (ComCat, public domain) events for Chile with UTC and Chile time, magnitude, depth, PAGER alert level, tsunami flag and felt reports, no key. `python sismos.py` lists the last 7 days (M>=2.5); `hoy`, `fuertes` (M>=5 in the last year, by magnitude), `cerca -33.45 -70.66 150` (radius search), `tsunami` (last 10 years), `percibidos` (felt reports); `--min`, `--max`, `--islas`. Guide: [Chile earthquakes API](https://betterllama.com/en/guides/chile-earthquakes-api/).
 - Chile Official Gazette: `search_chile_official_gazette` searches Diario Oficial publications (general and particular rules, notices, company acts) by date range (max 31 days), section, company act and type, and keywords, no key. Each result has edition, CVE and the official PDF; judicial publications and trademarks are excluded. `python diario_oficial.py sociedades --type Acciones` lists new SpA companies from the last weekday (the example skips E.I.R.L., which usually carry a person's name). Guide: [Chile Official Gazette API](https://betterllama.com/en/guides/chile-official-gazette-api/).
-- Chile electricity market: `get_chile_electricity_market` reads the Coordinador Eléctrico Nacional public information system (SIP). `python coordinador_electrico.py` prints the daily generation mix by technology (solar, wind, hydro, thermal, geothermal, BESS) for the last 7 days; `costos "quillota 220"` summarizes the online marginal cost at a bus. Without a key calls share a 60 requests/hour quota and read one page per call (for marginal costs that is the first intervals of the day); send your own free SIP key in `X-CEN-Key` (`BETTERLLAMA_CEN_KEY`). Guide: [Chile electricity market API](https://betterllama.com/en/guides/chile-electricity-market-api/).
+- Chile electricity market: `get_chile_electricity_market` reads the Coordinador Eléctrico Nacional public information system (SIP). `python coordinador_electrico.py` prints the daily generation mix by technology (solar, wind, hydro, thermal, geothermal, BESS) for the last 7 days; `costos "quillota 220"` summarizes the online marginal cost at a bus for the full day (96 quarter-hours: average, min, max and hourly profile). The bus name, or its exact code (`QUILLOTA______220`), is resolved by the server and filtered in the SIP API, so a single request returns the whole day; the response's `serverFilter` shows the bus queried and other matches. Without a key calls share a 60 requests/hour quota; send your own free SIP key in `X-CEN-Key` (`BETTERLLAMA_CEN_KEY`). Guide: [Chile electricity market API](https://betterllama.com/en/guides/chile-electricity-market-api/).
 - Free beta: the server applies per-IP rate limits; be gentle with loops.
 
 ---
@@ -615,6 +615,41 @@ Chile generation by technology, 2026-11-22..2026-11-28 (share of daily total; BE
   2026-11-28     281.9        28.5%        13.3%        30.0%        10.8%         0.2%        17.2%
 
   Solar + wind + hydro + geothermal: 74.7% of 1,968 GWh
+
+Fuente: Coordinador Eléctrico Nacional, Sistema de Información Pública — https://www.coordinador.cl
+```
+
+`python coordinador_electrico.py costos "crucero 220" --from 2026-11-28` (2026-11-29 14:45, hora de Chile / Chile time; día completo con 1 consulta / full day in one request):
+
+```
+Marginal cost (preliminary, online) at 'crucero 220': 96 intervals
+  resolved by the API to: CRUCERO_______220 (BA S/E CRUCERO 220KV BP1)
+
+  2026-11-28  BA S/E CRUCERO 220KV BP1  [CRUCERO_______220]  (96 intervals 00:00-23:45)
+    average 11.75 USD/MWh (12.19 CLP/kWh)
+    min 0.00 at 07:45   max 68.22 at 06:30
+    hourly average (USD/MWh):
+      00h  14.54  01h   3.04  02h   1.25  03h   1.27  04h   9.75  05h  65.81
+      06h  66.94  07h  17.73  08h   0.00  09h   0.00  10h   0.00  11h   0.00
+      12h   0.00  13h   0.00  14h   0.00  15h   0.00  16h   0.00  17h   0.00
+      18h   0.22  19h   1.09  20h  31.55  21h  41.07  22h  13.65  23h  13.99
+Note: Filtro «crucero 220» resuelto en la API a CRUCERO_______220; hay 2 coincidencias. Para otra, usa su código exacto en filter (p. ej. CRUCEROSALAUX_220). / Filter resolved server-side; pass an exact code for another match.
+
+Fuente: Coordinador Eléctrico Nacional, Sistema de Información Pública — https://www.coordinador.cl
+```
+
+`node coordinador_electrico.mjs costos "crucero 220" 2026-11-28` (2026-11-29 14:45, hora de Chile / Chile time):
+
+```
+Marginal cost (preliminary, online) at 'crucero 220' on 2026-11-28: 96 intervals
+  resolved by the API to: CRUCERO_______220 (BA S/E CRUCERO 220KV BP1)
+
+  BA S/E CRUCERO 220KV BP1  [CRUCERO_______220]  (96 intervals 00:00-23:45)
+    average 11.75 USD/MWh (12.19 CLP/kWh)
+    min 0.00 at 07:45   max 68.22 at 06:30
+    hours at 0 USD/MWh: 10 (08h-17h)
+    most expensive hours: 06h 66.94, 05h 65.81, 21h 41.07
+Note: Filtro «crucero 220» resuelto en la API a CRUCERO_______220; hay 2 coincidencias. Para otra, usa su código exacto en filter (p. ej. CRUCEROSALAUX_220). / Filter resolved server-side; pass an exact code for another match.
 
 Fuente: Coordinador Eléctrico Nacional, Sistema de Información Pública — https://www.coordinador.cl
 ```
